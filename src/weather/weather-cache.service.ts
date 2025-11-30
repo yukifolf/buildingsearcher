@@ -1,7 +1,9 @@
-import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { RedisClientType } from 'redis';
+import type { RedisClientType } from 'redis';
 import { WeatherstackSuccessResponse } from './weatherstack.client';
+import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
+import { Logger } from 'winston';
 
 export const REDIS_WEATHER_CLIENT = 'REDIS_WEATHER_CLIENT';
 const ONE_MINUTE = 60 * 1000;
@@ -9,9 +11,8 @@ const TEN_MINUTES = 10 * ONE_MINUTE;
 
 @Injectable()
 export class WeatherCacheService {
-  private readonly logger = new Logger(WeatherCacheService.name);
-
   constructor(
+    @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: Logger,
     @Optional()
     @Inject(REDIS_WEATHER_CLIENT)
     private readonly client?: RedisClientType,
@@ -31,12 +32,11 @@ export class WeatherCacheService {
         return undefined;
       }
 
-      const candidates = await this.client.geoSearch('weather:geo', {
-        latitude: coords.lat,
-        longitude: coords.lon,
-        radius: 1,
-        unit: 'km',
-      });
+      const candidates = await this.client.geoSearch(
+        'weather:geo',
+        { longitude: coords.lon, latitude: coords.lat },
+        { radius: 1, unit: 'km' },
+      );
 
       for (const id of candidates) {
         const hash = await this.client.hGetAll(`weather:data:${id}`);
