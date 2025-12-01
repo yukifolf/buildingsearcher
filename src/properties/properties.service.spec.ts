@@ -136,6 +136,10 @@ describe('PropertiesService', () => {
 
     const asc = await service.getProperties(undefined, SortOrder.ASC);
     expect(asc[0].id).toBe('1');
+    expect(
+      (weatherstack.fetchCurrentWeather as jest.Mock).mock.calls.length,
+    ).toBeGreaterThanOrEqual(2);
+    expect(asc[0].weatherData.current).toBeDefined();
 
     const filtered = await service.getProperties(
       { city: 'Tucson' },
@@ -143,6 +147,9 @@ describe('PropertiesService', () => {
     );
     expect(filtered).toHaveLength(1);
     expect(filtered[0].id).toBe('2');
+    expect(filtered[0].weatherData.current.temperature).toBe(
+      weatherStub.current.temperature,
+    );
   });
 
   it('deletes property or throws when missing', async () => {

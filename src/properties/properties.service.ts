@@ -54,10 +54,12 @@ export class PropertiesService {
     const properties = await this.repository.findAll();
     const filtered = this.applyFilter(properties, filter);
 
-    return filtered.sort((first, second) => {
+    const sorted = filtered.sort((first, second) => {
       const diff = first.createdAt.getTime() - second.createdAt.getTime();
       return sortOrder === SortOrder.ASC ? diff : -diff;
     });
+
+    return Promise.all(sorted.map((property) => this.enrichWithLiveWeather(property)));
   }
 
   async getProperty(id: string): Promise<Property> {
@@ -65,7 +67,7 @@ export class PropertiesService {
     if (!property) {
       throw new NotFoundException(`Property ${id} not found.`);
     }
-    return property;
+    return this.enrichWithLiveWeather(property);
   }
 
   async deleteProperty(id: string): Promise<boolean> {
@@ -140,5 +142,33 @@ export class PropertiesService {
       visibility: weather.visibility,
       isDay: weather.is_day,
     };
+  }
+
+  private buildQuery(property: Property): string {
+    return `${property.street}, ${property.city}, ${property.state} ${property.zipCode}`;
+  }
+
+  private async enrichWithLiveWeather(property: Property): Promise<Property> {
+    try {
+      const weather = await this.weatherstackClient.fetchCurrentWeather(
+        this.buildQuery(property),
+      );
+
+      const lat = Number.parseFloat(String(weather.location.lat));
+      const lon = Number.parseFloat(String(weather.location.lon));
+      const mappedWeather = this.mapWeather(weather.current);
+
+      return {
+        ...property,
+        lat: Number.isNaN(lat) ? property.lat : lat,
+        long: Number.isNaN(lon) ? property.long : lon,
+        weatherData: { current: mappedWeather },
+      };
+    } catch (error) {
+      this.logger.warn(
+        `Failed to refresh weather for property ${property.id}: ${(error as Error).message}`,
+      );
+      return property;
+    }
   }
 }

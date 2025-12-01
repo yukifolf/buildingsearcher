@@ -1,6 +1,6 @@
 # BuildingSearcher GraphQL API
 
-GraphQL backend for managing U.S. property records. New properties trigger a Weatherstack call to enrich the record with current weather and coordinates.
+GraphQL backend for managing U.S. property records. New properties trigger a Weatherstack call to enrich the record with current weather and coordinates, and every read fetches fresh weather from Weatherstack.
 
 ## Features
 
@@ -105,7 +105,7 @@ npm run test:e2e   # e2e GraphQL flow (Weatherstack is stubbed)
 
 ## Notes
 
-- Weatherstack is called only during the `createProperty` mutation.
+- Weatherstack is called during the `createProperty` mutation and again on every read to return fresh weather data.
 - `zipCode` is treated as a string to preserve leading zeros.
 - Sorting defaults to most recent (`sortOrder: DESC`).
 - `NODE_ENV=test` switches TypeORM to an in-memory SQLite database.
