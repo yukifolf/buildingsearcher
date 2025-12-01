@@ -59,7 +59,9 @@ export class PropertiesService {
       return sortOrder === SortOrder.ASC ? diff : -diff;
     });
 
-    return Promise.all(sorted.map((property) => this.enrichWithLiveWeather(property)));
+    return Promise.all(
+      sorted.map((property) => this.enrichWithLiveWeather(property)),
+    );
   }
 
   async getProperty(id: string): Promise<Property> {
