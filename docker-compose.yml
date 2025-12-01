@@ -4,7 +4,6 @@ services:
     command: npm run start
     ports:
       - '3000:3000'
-      - '4000:4000'
     environment:
       DATABASE_HOST: db
       DATABASE_PORT: 3306
@@ -12,13 +11,11 @@ services:
       DATABASE_PASSWORD: app
       DATABASE_NAME: properties
       WEATHERSTACK_ACCESS_KEY: ${WEATHERSTACK_ACCESS_KEY}
-      REDIS_URL: redis://cache:6379
     volumes:
       - ./:/app
       - /app/node_modules
     depends_on:
       - db
-      - cache
 
   db:
     image: mariadb:11.3
@@ -32,12 +29,6 @@ services:
       - '3306:3306'
     volumes:
       - db_data:/var/lib/mysql
-
-  cache:
-    image: redis:7-alpine
-    restart: unless-stopped
-    ports:
-      - '6379:6379'
 
 volumes:
   db_data:

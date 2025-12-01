@@ -4,7 +4,6 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from './../src/app.module';
-import { REDIS_WEATHER_CLIENT } from './../src/weather/weather-cache.service';
 import {
   WeatherstackClient,
   WeatherstackSuccessResponse,
@@ -55,8 +54,6 @@ describe('App (e2e)', () => {
       .useValue({
         fetchCurrentWeather: jest.fn().mockResolvedValue(weatherStub),
       })
-      .overrideProvider(REDIS_WEATHER_CLIENT)
-      .useValue(undefined)
       .compile();
 
     app = moduleFixture.createNestApplication();

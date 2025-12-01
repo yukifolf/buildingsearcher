@@ -22,13 +22,14 @@ export class PropertiesRepository {
   }
 
   async save(property: Property): Promise<Property> {
-    const { weatherData, ...rest } = property;
     const entity = this.repository.create({
-      ...rest,
+      ...property,
+      // Persist weather data JSON payload; cast to match entity column typing.
+      weatherData: property.weatherData as unknown as Record<string, unknown>,
     });
     const saved = await this.repository.save(entity);
     const domain = this.toDomain(saved);
-    return { ...domain, weatherData };
+    return { ...domain, weatherData: property.weatherData };
   }
 
   async delete(id: string): Promise<boolean> {

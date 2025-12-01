@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { WeatherCacheService } from './weather-cache.service';
 
 type WeatherstackErrorResponse = {
   success: false;
@@ -42,16 +41,9 @@ export type WeatherstackSuccessResponse = {
 
 @Injectable()
 export class WeatherstackClient {
-  constructor(private readonly cache: WeatherCacheService) {}
-
   async fetchCurrentWeather(
     query: string,
   ): Promise<WeatherstackSuccessResponse> {
-    const cached = await this.cache.getCachedWeather(query);
-    if (cached) {
-      return cached;
-    }
-
     const accessKey = process.env.WEATHERSTACK_ACCESS_KEY;
 
     if (!accessKey) {
@@ -83,13 +75,6 @@ export class WeatherstackClient {
       );
     }
 
-    const successPayload = payload as WeatherstackSuccessResponse;
-    const lat = Number(successPayload.location.lat);
-    const lon = Number(successPayload.location.lon);
-    if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
-      await this.cache.saveWeather(query, lat, lon, successPayload);
-    }
-
-    return successPayload;
+    return payload as WeatherstackSuccessResponse;
   }
 }
