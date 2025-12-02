@@ -6,9 +6,9 @@ GraphQL backend for managing U.S. property records. New properties trigger a Wea
 
 - Query all properties with filtering by `city`, `state`, and `zipCode` plus sorting by creation date.
 - Fetch a single property by `id`.
-- Create a property (calls Weatherstack once during creation to attach `weatherData.current`, `lat`, and `long`; Redis cache reused if the location is within 1 km and the cached data is <10 minutes old).
+- Create a property (calls Weatherstack once during creation to attach `weatherData.current`, `lat`, and `long`).
 - Delete a property.
-- MariaDB persistence for properties; Redis for weather caching.
+- MariaDB persistence for properties.
 
 ## Prerequisites
 
